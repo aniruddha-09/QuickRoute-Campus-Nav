@@ -90,37 +90,23 @@ const CAMPUS_DATA = {
     }
 };
 
-// Auto-generate Adjacency List with Euclidean Distances for Dijkstra
+// Adjacency list filled by initGraphData. Weights come from routing.js.
 const GraphData = {};
 
 function initGraphData(buildingId) {
     const building = CAMPUS_DATA.buildings[buildingId];
     if(!building) return;
 
-    // Initialize objects
-    building.nodes.forEach(n => {
-        GraphData[n.id] = {};
+    const buildGraph = (typeof module !== 'undefined' && module.exports)
+        ? require('./routing.js').buildGraph
+        : globalThis.buildGraph;
+
+    const graph = buildGraph(building);
+    Object.keys(graph).forEach(id => {
+        GraphData[id] = graph[id];
     });
+}
 
-    // Helper: Euclidean distance
-    const calcDistance = (nodeAId, nodeBId) => {
-        const a = building.nodes.find(n => n.id === nodeAId);
-        const b = building.nodes.find(n => n.id === nodeBId);
-        
-        if (!a || !b) return Infinity;
-        
-        // Heavy penalty for stairs to simulate time taken
-        if (a.floor !== b.floor) return 300; 
-
-        return Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow(a.y - b.y, 2));
-    };
-
-    // Populate edges
-    building.links.forEach(([fromId, toId]) => {
-        if(GraphData[fromId] && GraphData[toId]) {
-            const dist = calcDistance(fromId, toId);
-            GraphData[fromId][toId] = dist;
-            GraphData[toId][fromId] = dist;
-        }
-    });
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { CAMPUS_DATA, GraphData, initGraphData };
 }
