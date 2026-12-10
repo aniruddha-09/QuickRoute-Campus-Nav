@@ -253,55 +253,14 @@ function renderFloorItems() {
 }
 
 // ==========================================
-// Routing (Dijkstra)
+// Routing (Dijkstra via routing.js)
 // ==========================================
-function findShortestPath(startId, endId) {
-    const distances = {};
-    const previous = {};
-    const queue = new Set(Object.keys(GraphData));
-
-    queue.forEach(node => distances[node] = Infinity);
-    distances[startId] = 0;
-
-    while (queue.size > 0) {
-        let minNode = null;
-        queue.forEach(node => {
-            if (minNode === null || distances[node] < distances[minNode]) {
-                minNode = node;
-            }
-        });
-
-        if (distances[minNode] === Infinity || minNode === endId) break;
-
-        queue.delete(minNode);
-
-        for (let neighbor in GraphData[minNode]) {
-            let alt = distances[minNode] + GraphData[minNode][neighbor];
-            if (alt < distances[neighbor]) {
-                distances[neighbor] = alt;
-                previous[neighbor] = minNode;
-            }
-        }
-    }
-
-    if (distances[endId] === Infinity) return { path: [], distance: 0 };
-
-    const path = [];
-    let curr = endId;
-    while (curr) {
-        path.unshift(curr);
-        curr = previous[curr];
-    }
-    
-    return { path, distance: distances[endId] };
-}
-
 function calculateAndDrawRoute() {
     if (!startNodeId || !destinationNodeId) return;
     
     pathLayer.clearLayers();
     
-    const { path, distance } = findShortestPath(startNodeId, destinationNodeId);
+    const { path, distance } = findShortestPath(GraphData, startNodeId, destinationNodeId);
     if (path.length === 0) return;
     
     const fullNodeList = CAMPUS_DATA.buildings[Context.building].nodes;
